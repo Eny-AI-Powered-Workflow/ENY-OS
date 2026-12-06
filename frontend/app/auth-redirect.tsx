@@ -12,6 +12,14 @@ export default function AuthRedirect() {
   useEffect(() => {
     if (pathname === '/canva/oauth-complete' || pathname === '/auth/callback') return
 
+    if (pathname === '/') {
+      const hashParams = new URLSearchParams(window.location.hash.slice(1))
+      if (hashParams.get('type') === 'invite') {
+        router.replace(`/auth/callback?flow=invite${window.location.hash}`)
+        return
+      }
+    }
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {

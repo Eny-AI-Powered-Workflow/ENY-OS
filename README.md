@@ -118,6 +118,19 @@ AI coding tool instructions (also mirrored at `.github/copilot-instructions.md`)
    first Google sign-in, accounts remain pending until the CEO assigns at least
    one role in CEO Cockpit.
 
+   For Supabase email invitations, set the **Invite user** email template link
+   to the app's invitation callback so invitees can set their password instead
+   of landing on the public homepage:
+
+   ```html
+   <a href="{{ .SiteURL }}/auth/callback?flow=invite&amp;token_hash={{ .TokenHash }}&amp;type=invite">Accept invitation</a>
+   ```
+
+   Keep the Supabase Site URL set to the frontend origin. After accepting the
+   invitation and setting a password, the user remains pending until the CEO
+   assigns their role in CEO Cockpit → Accounts and role approvals. Resend
+   invitations if an old link has expired or been revoked.
+
    No new Render environment variable is required: the backend already requires
    `SUPABASE_URL` and the server-only `SUPABASE_SERVICE_ROLE_KEY` in
    `backend/.env.example`; ensure both are set on the Render backend service.
