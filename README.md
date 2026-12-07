@@ -126,10 +126,34 @@ AI coding tool instructions (also mirrored at `.github/copilot-instructions.md`)
    <a href="{{ .SiteURL }}/auth/callback?flow=invite&amp;token_hash={{ .TokenHash }}&amp;type=invite">Accept invitation</a>
    ```
 
-   Keep the Supabase Site URL set to the frontend origin. After accepting the
-   invitation and setting a password, the user remains pending until the CEO
-   assigns their role in CEO Cockpit → Accounts and role approvals. Resend
-   invitations if an old link has expired or been revoked.
+   For password recovery, set the **Reset password** email template link to:
+
+   ```html
+   <a href="{{ .SiteURL }}/auth/callback?flow=recovery&amp;token_hash={{ .TokenHash }}&amp;type=recovery">Reset password</a>
+   ```
+
+   Keep the Supabase Site URL set to the frontend origin. In Authentication →
+   URL Configuration, allow the production callback
+   `https://<production-host>/auth/callback?flow=recovery` and the local
+   development callback `http://localhost:3000/auth/callback?flow=recovery`.
+   Configure a production SMTP provider and appropriate Auth email rate limits
+   before inviting real users; Supabase's default email service is intended for
+   development/testing. Set Supabase Auth's minimum password length to 12 to
+   match the invitation and password-reset forms.
+
+   Create accounts through Supabase Authentication → Users → **Invite user**;
+   never insert directly into `auth.users` or put passwords in SQL. The invitee
+   verifies the link and sets their initial password in ENY OS. The account
+   remains pending until the CEO assigns a role in CEO Cockpit → Accounts and
+   role approvals. They can later use **Forgot password?** on the sign-in page
+   to request a recovery email and choose a new password. Expired or revoked
+   links must be resent.
+
+   To make sure the CEO has access to role assignment, run
+   `supabase/prepare_ceo_user_management.sql` after `0001_init_rbac.sql` (and
+   apply `0042_ceo_user_management.sql` if using the ordered migrations). This
+   only grants the `users:manage` permission to the existing CEO role; it does
+   not create users or assign anyone a department role.
 
    No new Render environment variable is required: the backend already requires
    `SUPABASE_URL` and the server-only `SUPABASE_SERVICE_ROLE_KEY` in

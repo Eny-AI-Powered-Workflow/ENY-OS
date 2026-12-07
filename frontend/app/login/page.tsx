@@ -183,6 +183,11 @@ export default function LoginPage() {
                     placeholder="Enter your password"
                   />
                 </div>
+                <div className="text-right">
+                  <Link href="/forgot-password" className="text-sm font-medium text-[#f0ca79] transition hover:text-white">
+                    Forgot password?
+                  </Link>
+                </div>
               </div>
 
               {error && (

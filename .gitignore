@@ -36,6 +36,7 @@ PROJECT.md
 supabase/
 !supabase/
 supabase/*
+!supabase/prepare_ceo_user_management.sql
 !supabase/migrations/
 supabase/migrations/*
 !supabase/migrations/0021_marketing_intelligence.sql

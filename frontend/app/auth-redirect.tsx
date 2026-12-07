@@ -14,8 +14,9 @@ export default function AuthRedirect() {
 
     if (pathname === '/') {
       const hashParams = new URLSearchParams(window.location.hash.slice(1))
-      if (hashParams.get('type') === 'invite') {
-        router.replace(`/auth/callback?flow=invite${window.location.hash}`)
+      const flow = hashParams.get('type')
+      if (flow === 'invite' || flow === 'recovery') {
+        router.replace(`/auth/callback?flow=${flow}${window.location.hash}`)
         return
       }
     }
