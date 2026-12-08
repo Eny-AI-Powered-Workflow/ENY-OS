@@ -6,7 +6,7 @@ import { API_TIMEOUTS, describeHttpError, fetchWithTimeout, getProviderErrorMess
 import { usePermissions } from '@/lib/permissions'
 import { supabase } from '@/lib/supabaseClient'
 
-type Provider = 'kajabi' | 'paystack'
+type Provider = 'ghl' | 'paystack'
 type PaymentRecord = {
   transaction_id: string | null
   customer_id: string | null
@@ -84,14 +84,14 @@ function formatDate(value: string | null) {
 
 export default function StudentPayments({ enableVerification = false }: StudentPaymentsProps) {
   const { can } = usePermissions()
-  const canReadKajabi = can('payments:kajabi:read')
+  const canReadGHL = can('payments:ghl:read')
   const canReadPaystack = can('payments:paystack:read')
   const canVerify = enableVerification && can('payments:verify')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [appliedRange, setAppliedRange] = useState({ from: '', to: '' })
   const [providers, setProviders] = useState<Record<Provider, ProviderState>>({
-    kajabi: initialProviderState,
+    ghl: initialProviderState,
     paystack: initialProviderState,
   })
   const [verifications, setVerifications] = useState<Record<string, PaymentVerification>>({})
@@ -163,16 +163,16 @@ export default function StudentPayments({ enableVerification = false }: StudentP
     }
 
     setProviders({
-      kajabi: { ...initialProviderState, records: [], page: 0 },
+      ghl: { ...initialProviderState, records: [], page: 0 },
       paystack: { ...initialProviderState, records: [], page: 0 },
     })
-    if (canReadKajabi) void load('kajabi', 1, false)
+    if (canReadGHL) void load('ghl', 1, false)
     if (canReadPaystack) void load('paystack', 1, false)
 
     return () => {
       cancelled = true
     }
-  }, [appliedRange, canReadKajabi, canReadPaystack, canVerify])
+  }, [appliedRange, canReadGHL, canReadPaystack, canVerify])
 
   async function confirmPaystackPayment(reference: string) {
     if (!canVerify) return
@@ -278,7 +278,7 @@ export default function StudentPayments({ enableVerification = false }: StudentP
                             </button>
                             {verificationErrors[record.reference] && <span role="alert" className="max-w-48 text-rose-700">{verificationErrors[record.reference]}</span>}
                           </div>
-                        ) : provider === 'kajabi' ? 'Kajabi remains read-only' : 'Provider reference unavailable'}
+                        ) : provider === 'ghl' ? 'GHL payment record · read-only' : 'Provider reference unavailable'}
                       </td>
                     )}
                   </tr>
@@ -353,7 +353,7 @@ export default function StudentPayments({ enableVerification = false }: StudentP
     setAppliedRange({ from: fromDate, to: toDate })
   }
 
-  if (!canReadKajabi && !canReadPaystack) return null
+  if (!canReadGHL && !canReadPaystack) return null
 
   return (
     <section className="space-y-4 border-y border-slate-300 py-5" aria-labelledby="student-payments-title">
@@ -374,7 +374,7 @@ export default function StudentPayments({ enableVerification = false }: StudentP
           <button type="submit" className="h-9 border border-slate-700 bg-slate-900 px-3 text-sm text-white">Apply</button>
         </form>
       </div>
-      {canReadKajabi && renderProvider('kajabi', 'Kajabi transactions', 'Original provider currency shown; USD expected.')}
+      {canReadGHL && renderProvider('ghl', 'GHL transactions', 'Original provider currency shown.')}
       {canReadPaystack && renderProvider('paystack', 'Paystack transactions', 'Only NGN transactions shown; amounts are not combined.')}
     </section>
   )

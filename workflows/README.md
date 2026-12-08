@@ -94,7 +94,7 @@ platform-specific profile ID settings documented in `backend/.env.example`.
 
 ## Business Support Payment Verification
 
-Payment verification is a human-operated API flow, not an n8n workflow. Business Support uses the dashboard to request a server-side Paystack reference verification; the backend records the result and reviewer under an idempotency key. Only Paystack `success`/NGN responses are marked verified. The flow does not alter provider data, grant course access, or trigger Programs onboarding. Kajabi, payment lifecycle writes, and automated follow-up remain disabled until their provider contracts, approvals, and duplicate-side-effect recovery are validated.
+Payment verification is a human-operated API flow, not an n8n workflow. Student payment reads come from the existing GHL private integration, with Paystack retained for NGN reference verification. Business Support uses the dashboard to request a server-side Paystack reference verification; the backend records the result and reviewer under an idempotency key. Only Paystack `success`/NGN responses are marked verified. GHL payment and course-entitlement reads remain read-only; existing GHL workflows continue to own access provisioning.
 
 ## Development Notes
 

@@ -2,7 +2,7 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_permission
@@ -44,39 +44,13 @@ async def get_student_success_metrics(offer_id: str = Query(..., min_length=1), 
     return await student_success_service.get_metrics(offer_id, db)
 
 
-class KajabiConnectionRequest(BaseModel):
-    client_id: str = Field(..., min_length=1, max_length=512)
-    client_secret: SecretStr
-    site_id: str = Field(..., min_length=1, max_length=512)
-
-
-@router.get("/kajabi/connection", dependencies=[Depends(require_permission("integrations:kajabi:manage"))])
-async def get_kajabi_connection(db: Session = Depends(get_db)):
-    return student_payments_service.kajabi_connection_status(db)
-
-
-@router.post("/kajabi/connect", dependencies=[Depends(require_permission("integrations:kajabi:manage"))])
-async def connect_kajabi(payload: KajabiConnectionRequest, db: Session = Depends(get_db)):
-    return await student_payments_service.connect_kajabi(
-        db,
-        client_id=payload.client_id,
-        client_secret=payload.client_secret.get_secret_value(),
-        site_id=payload.site_id,
-    )
-
-
-@router.delete("/kajabi/connection", dependencies=[Depends(require_permission("integrations:kajabi:manage"))])
-async def disconnect_kajabi(db: Session = Depends(get_db)):
-    return student_payments_service.disconnect_kajabi(db)
-
-
 def _validate_date_range(from_date: date | None, to_date: date | None) -> None:
     if from_date and to_date and from_date > to_date:
         raise HTTPException(status_code=422, detail="from_date must be on or before to_date")
 
 
-@router.get("/payments/kajabi", dependencies=[Depends(require_permission("payments:kajabi:read"))])
-async def get_kajabi_payments(
+@router.get("/payments/ghl", dependencies=[Depends(require_permission("payments:ghl:read"))])
+async def get_ghl_payments(
     page: int = Query(1, ge=1),
     per_page: int = Query(25, ge=1, le=100),
     from_date: date | None = None,
@@ -84,7 +58,7 @@ async def get_kajabi_payments(
     db: Session = Depends(get_db),
 ):
     _validate_date_range(from_date, to_date)
-    return await student_payments_service.list_kajabi_transactions(page, per_page, from_date, to_date, db)
+    return await student_payments_service.list_ghl_transactions(page, per_page, from_date, to_date)
 
 
 @router.get("/payments/paystack", dependencies=[Depends(require_permission("payments:paystack:read"))])

@@ -108,10 +108,10 @@ export function getProviderErrorMessage(payload: unknown, provider: string): str
     return providerDetail.message.trim()
   }
   if (providerDetail.code === 'provider_not_configured') {
-    return `${provider === 'kajabi' ? 'Kajabi' : provider} is not configured in the backend environment.`
+    return `${provider === 'ghl' ? 'GoHighLevel' : provider} is not configured in the backend environment.`
   }
   if (providerDetail.code === 'provider_access_denied') {
-    return `${provider === 'kajabi' ? 'Kajabi' : provider} denied API access. Verify that the OAuth client is authorized for this account and the requested resources.`
+    return `${provider === 'ghl' ? 'GoHighLevel' : provider} denied API access. Verify that the private integration has the requested resources.`
   }
   return null
 }

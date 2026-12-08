@@ -78,7 +78,7 @@ AI_CAPABILITY_SCOPES = (
     "leads:read",
     "pipeline:read",
     "students:read",
-    "payments:kajabi:read",
+    "payments:ghl:read",
     "payments:paystack:read",
     "business_support:contracts:read",
     "marketing:read",
@@ -447,11 +447,7 @@ async def get_assistant_capabilities(
 
 def get_assistant_integrations(scopes: set[str], db: Session | None = None) -> list[dict[str, str]]:
     """Describe configured integrations and access without exposing secrets or claiming live health."""
-    kajabi_configured = (
-        student_payments_service.kajabi_connection_status(db)["configured"]
-        if db is not None
-        else bool(settings.KAJABI_CLIENT_ID and settings.KAJABI_CLIENT_SECRET and settings.KAJABI_SITE_ID)
-    )
+    ghl_configured = bool(settings.GHL_PRIVATE_TOKEN and settings.GHL_LOCATION_ID)
     can_read_contacts = "leads:read" in scopes
     can_read_pipeline = "pipeline:read" in scopes
     can_read_design = "design:canva" in scopes
@@ -579,11 +575,11 @@ def get_assistant_integrations(scopes: set[str], db: Session | None = None) -> l
             "permission": "students:read",
         },
         {
-            "id": "kajabi",
-            "name": "Kajabi student and payment records",
-            "status": "configured" if kajabi_configured else "not_configured",
-            "access": "read" if can_read_student_data and "payments:kajabi:read" in scopes else "no_access",
-            "permission": "students:read and payments:kajabi:read",
+            "id": "ghl",
+            "name": "GoHighLevel student and payment records",
+            "status": "configured" if ghl_configured else "not_configured",
+            "access": "read" if can_read_student_data and "payments:ghl:read" in scopes else "no_access",
+            "permission": "students:read and payments:ghl:read",
         },
         {
             "id": "paystack",

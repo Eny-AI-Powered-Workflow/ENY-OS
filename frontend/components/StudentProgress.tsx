@@ -48,8 +48,8 @@ export default function StudentProgress({ offerId }: { offerId: string }) {
         const payload = await res.json().catch(() => ({}));
         if (res.status === 401) {
           setError('Your session has expired. Please log in again.');
-        } else if (getProviderErrorMessage(payload, 'kajabi')) {
-          setError(getProviderErrorMessage(payload, 'kajabi'));
+        } else if (getProviderErrorMessage(payload, 'ghl')) {
+          setError(getProviderErrorMessage(payload, 'ghl'));
         } else if (res.status === 403) {
           setError('You do not have permission to view student progress.');
         } else {

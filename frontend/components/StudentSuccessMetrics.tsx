@@ -43,7 +43,7 @@ export default function StudentSuccessMetrics({ offerId }: { offerId: string }) 
         const payload = await res.json().catch(() => ({}));
         if (res.status === 401) throw new Error('Your session has expired. Please log in again.');
         if (res.status === 403) throw new Error('You do not have permission to view student metrics.');
-        const providerError = getProviderErrorMessage(payload, 'kajabi');
+        const providerError = getProviderErrorMessage(payload, 'ghl');
         if (providerError) throw new Error(providerError);
         throw new Error(await describeHttpError(res, 'Student metrics are unavailable.'));
       }
@@ -65,7 +65,7 @@ export default function StudentSuccessMetrics({ offerId }: { offerId: string }) 
   }, [offerId]);
 
   const statCards = [
-    { label: 'Active Kajabi learners', value: metrics.totalStudents?.toLocaleString() ?? null, icon: '🎓', accent: 'violet' as const },
+    { label: 'Active GHL learners', value: metrics.totalStudents?.toLocaleString() ?? null, icon: '🎓', accent: 'violet' as const },
     { label: 'Selected offer', value: metrics.activeOffer, icon: '▤', accent: 'sky' as const },
     { label: 'Program Sheet', value: programSheetStatus?.replaceAll('_', ' ') ?? null, icon: '▦', accent: 'emerald' as const },
   ];

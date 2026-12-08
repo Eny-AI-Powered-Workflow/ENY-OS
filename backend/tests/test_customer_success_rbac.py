@@ -74,7 +74,7 @@ def test_customer_success_scopes_have_explicit_ceo_grants():
 
     assert "students:read" in customer_success_scopes
     assert "students:write" not in customer_success_scopes
-    assert {"payments:kajabi:read", "payments:paystack:read"} <= customer_success_scopes
+    assert {"payments:ghl:read", "payments:paystack:read"} <= customer_success_scopes
     assert customer_success_scopes <= ceo_scopes
 
 
@@ -97,7 +97,7 @@ def test_payment_and_lifecycle_scopes_follow_the_phase_three_matrix():
     business_support_scopes = _explicit_scopes_for_role("business_support")
     ceo_scopes = _explicit_scopes_for_role("ceo")
     phase_three_scopes = {
-        "payments:kajabi:read",
+        "payments:ghl:read",
         "payments:paystack:read",
         "payments:verify",
         "students:attendance:read",
@@ -111,10 +111,10 @@ def test_payment_and_lifecycle_scopes_follow_the_phase_three_matrix():
     }
 
     assert phase_three_scopes <= ceo_scopes
-    assert {"payments:kajabi:read", "payments:paystack:read"} <= programs_manager_scopes
-    assert {"payments:kajabi:read", "payments:paystack:read", "payments:verify"} <= business_support_scopes
+    assert {"payments:ghl:read", "payments:paystack:read"} <= programs_manager_scopes
+    assert {"payments:ghl:read", "payments:paystack:read", "payments:verify"} <= business_support_scopes
     assert {"students:intervention:approve", "students:course_access:approve"} <= programs_manager_scopes
-    assert {"payments:kajabi:read", "payments:paystack:read"} <= customer_success_scopes
+    assert {"payments:ghl:read", "payments:paystack:read"} <= customer_success_scopes
     assert "payments:verify" not in customer_success_scopes
     assert "students:course_access:grant" not in customer_success_scopes
 

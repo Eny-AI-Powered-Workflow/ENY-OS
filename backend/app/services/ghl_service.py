@@ -738,6 +738,146 @@ class GHLService:
             "error": None if contact_updated and note_recorded else "GHL write-back incomplete",
         }
 
+    async def list_payments_orders(
+        self,
+        *,
+        page: int,
+        per_page: int,
+        from_date: date | None = None,
+        to_date: date | None = None,
+        contact_id: str | None = None,
+        payment_status: str | None = None,
+    ) -> Dict[str, Any]:
+        """Read GHL orders for the configured sub-account."""
+        if not self.private_token or not self.location_id:
+            raise RuntimeError("GHL_PRIVATE_TOKEN and GHL_LOCATION_ID must be configured")
+
+        params: Dict[str, Any] = {
+            "altId": self.location_id,
+            "altType": "location",
+            "limit": per_page,
+            "offset": (page - 1) * per_page,
+        }
+        if from_date:
+            params["startAt"] = from_date.isoformat()
+        if to_date:
+            params["endAt"] = to_date.isoformat()
+        if contact_id:
+            params["contactId"] = contact_id
+        if payment_status:
+            params["paymentStatus"] = payment_status
+
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.get(
+                f"{self.base_url}/payments/orders",
+                params=params,
+                headers={**self.headers, "Version": "v3"},
+            )
+            response.raise_for_status()
+            payload = response.json()
+        if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+            raise RuntimeError("GHL returned an invalid orders response")
+        return payload
+
+    async def list_payment_transactions(
+        self,
+        *,
+        page: int,
+        per_page: int,
+        from_date: date | None = None,
+        to_date: date | None = None,
+        contact_id: str | None = None,
+    ) -> Dict[str, Any]:
+        """Read GHL payment transactions for the configured sub-account."""
+        if not self.private_token or not self.location_id:
+            raise RuntimeError("GHL_PRIVATE_TOKEN and GHL_LOCATION_ID must be configured")
+
+        params: Dict[str, Any] = {
+            "altId": self.location_id,
+            "altType": "location",
+            "limit": per_page,
+            "offset": (page - 1) * per_page,
+        }
+        if from_date:
+            params["startAt"] = from_date.isoformat()
+        if to_date:
+            params["endAt"] = to_date.isoformat()
+        if contact_id:
+            params["contactId"] = contact_id
+
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.get(
+                f"{self.base_url}/payments/transactions",
+                params=params,
+                headers={**self.headers, "Version": "v3"},
+            )
+            response.raise_for_status()
+            payload = response.json()
+        if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+            raise RuntimeError("GHL returned an invalid transactions response")
+        return payload
+
+    async def get_student_pipeline_offers(self) -> list[Dict[str, Any]]:
+        """Map verified GHL enrollment pipelines to Student Success offers."""
+        pipeline_data = await self.get_pipeline_data(include_inventory=True)
+        pipelines = pipeline_data.get("pipelines", [])
+        mappings = (
+            ("Active Student Pipeline", "Active Student Pipeline"),
+            ("AI-Accelerator-Offer", "AI Accelerator"),
+            ("Consulting Pipeline", "Consulting Accelerator"),
+            ("VIP Application Pipeline", "VIP Accelerator"),
+            ("TLBS VIP Application Pipeline", "VIP Accelerator"),
+        )
+        offers: list[Dict[str, Any]] = []
+        seen_ids: set[str] = set()
+        for pipeline_name, offer_title in mappings:
+            pipeline = next(
+                (item for item in pipelines if str(item.get("name") or "") == pipeline_name),
+                None,
+            )
+            if pipeline is None:
+                continue
+            pipeline_id = str(pipeline.get("id") or "")
+            if not pipeline_id or pipeline_id in seen_ids:
+                continue
+            seen_ids.add(pipeline_id)
+            offers.append({
+                "id": pipeline_id,
+                "title": offer_title,
+                "currency": "USD",
+                "pipeline_name": pipeline_name,
+            })
+        return offers
+
+    async def get_pipeline_opportunity_contacts(
+        self,
+        pipeline_id: str,
+        *,
+        page: int,
+        per_page: int,
+    ) -> Dict[str, Any]:
+        """Read contact IDs for opportunities in one GHL pipeline."""
+        if not self.private_token or not self.location_id:
+            raise RuntimeError("GHL_PRIVATE_TOKEN and GHL_LOCATION_ID must be configured")
+
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.get(
+                f"{self.base_url}/opportunities/search",
+                params={
+                    "locationId": self.location_id,
+                    "pipelineId": pipeline_id,
+                    "status": "all",
+                    "page": page,
+                    "limit": per_page,
+                },
+                headers={**self.headers, "Version": "v3"},
+            )
+            response.raise_for_status()
+            payload = response.json()
+        if not isinstance(payload, dict) or not isinstance(payload.get("opportunities"), list):
+            raise RuntimeError("GHL returned an invalid opportunity response")
+        return payload
+
     async def get_pipeline_data(self, include_inventory: bool = False) -> Dict[str, Any]:
         """
         Get pipeline/opportunities data from GHL.

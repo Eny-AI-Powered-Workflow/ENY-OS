@@ -52,8 +52,8 @@ export default function StudentList({ offerId }: { offerId: string }) {
         const payload = await res.json().catch(() => ({}));
         if (res.status === 401) {
           setError('Your session has expired. Please log in again.');
-        } else if (getProviderErrorMessage(payload, 'kajabi')) {
-          setError(getProviderErrorMessage(payload, 'kajabi'));
+        } else if (getProviderErrorMessage(payload, 'ghl')) {
+          setError(getProviderErrorMessage(payload, 'ghl'));
         } else if (res.status === 503 && payload?.detail?.code === 'source_not_configured') {
           setError('Student records are unavailable until the approved source is connected.');
         } else if (res.status === 403) {
@@ -146,7 +146,7 @@ export default function StudentList({ offerId }: { offerId: string }) {
             </div>
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">Current Kajabi offer grants joined to matching Program Sheet fields.</p>
+        <p className="text-xs text-muted-foreground">Current GHL enrollment pipeline joined to matching Program Sheet fields.</p>
       </CardHeader>
       <CardContent className="space-y-4">
         {students.map((student) => (

@@ -16,17 +16,15 @@ import StudentList from '@/components/StudentList'
 import StudentProgress from '@/components/StudentProgress'
 import StudentPayments from '@/components/StudentPayments'
 import StudentLifecycleQueue from '@/components/StudentLifecycleQueue'
-import KajabiConnectionSettings from '@/components/KajabiConnectionSettings'
 import { API_TIMEOUTS, describeHttpError, fetchWithTimeout, getProviderErrorMessage } from '@/lib/api'
 import { usePermissions } from '@/lib/permissions'
 import { supabase } from '@/lib/supabaseClient'
 
-type KajabiOffer = { id: string; title: string; currency: string }
+type GHLOffer = { id: string; title: string; currency: string }
 
 export default function StudentSuccessDashboard() {
   const { can } = usePermissions()
-  const canManageKajabi = can('integrations:kajabi:manage')
-  const [offers, setOffers] = useState<KajabiOffer[]>([])
+  const [offers, setOffers] = useState<GHLOffer[]>([])
   const [selectedOfferId, setSelectedOfferId] = useState('')
   const [loadingOffers, setLoadingOffers] = useState(true)
   const [offerError, setOfferError] = useState<string | null>(null)
@@ -49,19 +47,19 @@ export default function StudentSuccessDashboard() {
       )
       if (!response.ok) {
         if (response.status === 401) throw new Error('Your session has expired. Please log in again.')
-        if (response.status === 403) throw new Error('You do not have permission to view Kajabi offers.')
-        const providerError = getProviderErrorMessage(await response.json().catch(() => ({})), 'kajabi')
+        if (response.status === 403) throw new Error('You do not have permission to view GHL offers.')
+        const providerError = getProviderErrorMessage(await response.json().catch(() => ({})), 'ghl')
         if (providerError) throw new Error(providerError)
-        throw new Error(await describeHttpError(response, 'Kajabi offers are unavailable.'))
+        throw new Error(await describeHttpError(response, 'GHL enrollment pipelines are unavailable.'))
       }
-      const payload = await response.json() as { offers?: KajabiOffer[] }
+      const payload = await response.json() as { offers?: GHLOffer[] }
       const availableOffers = payload.offers ?? []
       setOffers(availableOffers)
       setSelectedOfferId((current) => availableOffers.some((offer) => offer.id === current)
         ? current
         : availableOffers[0]?.id ?? '')
     } catch (error) {
-      setOfferError(error instanceof Error ? error.message : 'Kajabi offers are unavailable.')
+      setOfferError(error instanceof Error ? error.message : 'GHL offers are unavailable.')
     } finally {
       setLoadingOffers(false)
     }
@@ -89,9 +87,9 @@ export default function StudentSuccessDashboard() {
               Review active enrollment, learner progress and service workflows across the connected student sources.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <SourceBadge icon={<UsersRound className="h-3.5 w-3.5" />} label="Roster · Kajabi" />
+              <SourceBadge icon={<UsersRound className="h-3.5 w-3.5" />} label="Roster · GHL" />
               <SourceBadge icon={<BookOpenCheck className="h-3.5 w-3.5" />} label="Learning progress · Program Sheet" />
-              <SourceBadge icon={<CircleDollarSign className="h-3.5 w-3.5" />} label="Payments · Kajabi / Paystack" />
+              <SourceBadge icon={<CircleDollarSign className="h-3.5 w-3.5" />} label="Payments · GHL / Paystack" />
             </div>
           </div>
 
@@ -104,7 +102,7 @@ export default function StudentSuccessDashboard() {
                 type="button"
                 onClick={() => void loadOffers()}
                 disabled={loadingOffers}
-                aria-label="Refresh Kajabi offers"
+                aria-label="Refresh GHL offers"
                 className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-50"
               >
                 <RefreshCw className={`h-4 w-4 ${loadingOffers ? 'animate-spin' : ''}`} />
@@ -123,7 +121,7 @@ export default function StudentSuccessDashboard() {
               </select>
             ) : (
               <div role={offerError ? 'alert' : 'status'} className="mt-3 rounded-lg border border-white/10 bg-white/5 p-3">
-                <p className="text-sm text-slate-200">{offerError || 'No active Kajabi offers were returned.'}</p>
+                <p className="text-sm text-slate-200">{offerError || 'No active GHL enrollment pipelines were returned.'}</p>
                 <button type="button" onClick={() => void loadOffers()} className="mt-2 text-xs font-semibold text-indigo-200 hover:text-white">
                   Retry offer connection
                 </button>
@@ -141,23 +139,6 @@ export default function StudentSuccessDashboard() {
         </a>
       </header>
 
-      {canManageKajabi && (
-        <details className="group rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:hidden">
-            <span>
-              <span className="block text-sm font-semibold text-slate-900">Data connections</span>
-              <span className="mt-1 block text-xs text-slate-500">Manage Kajabi credentials and connection status</span>
-            </span>
-            <span className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 group-open:bg-slate-900 group-open:text-white">
-              Configure
-            </span>
-          </summary>
-          <div className="border-t border-slate-100 p-4 sm:p-5">
-            <KajabiConnectionSettings />
-          </div>
-        </details>
-      )}
-
       {selectedOfferId ? (
         <section aria-label="Selected offer overview" className="space-y-3">
           <SectionHeading eyebrow="Enrollment overview" title="The current learner picture" />
@@ -169,7 +150,7 @@ export default function StudentSuccessDashboard() {
           <div>
             <h2 className="text-sm font-semibold text-amber-950">Offer data is not available yet</h2>
             <p className="mt-1 text-xs leading-5 text-amber-900">
-              The lifecycle playbook and payment records remain available below. Retry Kajabi offers to load learner roster and progress data.
+              The lifecycle playbook and payment records remain available below. Retry GHL enrollment pipelines to load learner roster and progress data.
             </p>
           </div>
         </section>
@@ -188,7 +169,7 @@ export default function StudentSuccessDashboard() {
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center">
             <UsersRound className="mx-auto h-6 w-6 text-slate-400" />
             <p className="mt-3 text-sm font-semibold text-slate-800">Learner roster is waiting for an active offer</p>
-            <p className="mt-1 text-xs text-slate-500">Once Kajabi offers load, select one to see enrolled learners and progress.</p>
+            <p className="mt-1 text-xs text-slate-500">Once GHL enrollment pipelines load, select one to see enrolled learners and progress.</p>
           </div>
         )}
       </section>
