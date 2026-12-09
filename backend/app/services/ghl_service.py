@@ -841,11 +841,24 @@ class GHLService:
             if not pipeline_id or pipeline_id in seen_ids:
                 continue
             seen_ids.add(pipeline_id)
+            active_stage_ids = [
+                str(stage.get("id"))
+                for stage in pipeline.get("stages", [])
+                if stage.get("id") is not None
+                and str(stage.get("name") or "").strip().casefold() in {
+                    "enrolled",
+                    "onboarding sent",
+                    "lms access given",
+                    "welcome call scheduled",
+                    "active student",
+                }
+            ]
             offers.append({
                 "id": pipeline_id,
                 "title": offer_title,
                 "currency": "USD",
                 "pipeline_name": pipeline_name,
+                "active_stage_ids": active_stage_ids,
             })
         return offers
 
@@ -859,6 +872,8 @@ class GHLService:
         """Read contact IDs for opportunities in one GHL pipeline."""
         if not self.private_token or not self.location_id:
             raise RuntimeError("GHL_PRIVATE_TOKEN and GHL_LOCATION_ID must be configured")
+        if page < 1 or per_page < 1:
+            raise ValueError("Opportunity page and page size must be positive")
 
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.get(
@@ -867,7 +882,7 @@ class GHLService:
                     "locationId": self.location_id,
                     "pipelineId": pipeline_id,
                     "status": "all",
-                    "page": page,
+                    "page": page - 1,
                     "limit": per_page,
                 },
                 headers={**self.headers, "Version": "v3"},

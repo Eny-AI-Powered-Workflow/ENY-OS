@@ -133,34 +133,31 @@ class StudentSuccessService:
             for opportunity in opportunity_records
             if opportunity.get("contactId")
         ))
+        opportunities_by_contact: dict[str, list[dict[str, Any]]] = {}
+        for opportunity in opportunity_records:
+            contact_id = str(opportunity.get("contactId") or "")
+            if contact_id:
+                opportunities_by_contact.setdefault(contact_id, []).append(opportunity)
         contacts_by_id = await ghl_service.get_contacts_by_ids(contact_ids)
-        buyer_tags = {
-            "AI Accelerator": {"cs-ai-buyer"},
-            "Consulting Accelerator": {"cs-consulting-buyer"},
-            "VIP Accelerator": {"cs-vip-buyer"},
-        }.get(selected_offer["title"])
+        active_stage_ids = {
+            str(stage_id)
+            for stage_id in selected_offer.get("active_stage_ids", [])
+        }
         ghl_records: list[dict[str, Any]] = []
         for contact_id in contact_ids:
             contact = contacts_by_id.get(contact_id)
             if not isinstance(contact, dict):
                 continue
             tags = {str(tag).strip().lower() for tag in (contact.get("tags") or [])}
-            if buyer_tags and not tags.intersection(buyer_tags):
-                continue
-            if selected_offer["pipeline_name"] == "Active Student Pipeline":
-                opportunity = next(
-                    (item for item in opportunity_records if str(item.get("contactId") or "") == contact_id),
-                    {},
+            if (
+                selected_offer["pipeline_name"] == "Active Student Pipeline"
+                and active_stage_ids
+                and not any(
+                    str(opportunity.get("pipelineStageId") or "") in active_stage_ids
+                    for opportunity in opportunities_by_contact.get(contact_id, [])
                 )
-                stage_name = str(opportunity.get("pipelineStageName") or opportunity.get("stageName") or "").strip().lower()
-                if stage_name not in {
-                    "enrolled",
-                    "onboarding sent",
-                    "lms access given",
-                    "welcome call scheduled",
-                    "active student",
-                }:
-                    continue
+            ):
+                continue
             ghl_records.append({
                 "id": contact_id,
                 "name": ghl_service.normalize_contact(contact)["name"] or "Name unavailable",
@@ -172,17 +169,27 @@ class StudentSuccessService:
             })
         sheet_status, sheet_rows = await self._sheet_source()
 
+        meta = opportunity_result.get("meta") or {}
+        total_pages = meta.get("totalPages") or meta.get("total_pages")
+        total_records = (
+            meta.get("total")
+            or meta.get("totalCount")
+            or meta.get("total_count")
+        )
+        if total_pages is not None:
+            has_more = page < int(total_pages)
+        elif total_records is not None:
+            has_more = page * per_page < int(total_records)
+        else:
+            has_more = len(opportunity_records) >= per_page
+
         return {
             "students": self._enrich_students(ghl_records, selected_offer, sheet_status, sheet_rows),
             "offer": selected_offer,
             "page": page,
             "per_page": per_page,
-            "total_count": len(ghl_records),
-            "has_more": bool(
-                opportunity_result.get("meta", {}).get("nextCursor")
-                or opportunity_result.get("meta", {}).get("startAfterId")
-                or opportunity_result.get("meta", {}).get("startAfter")
-            ),
+            "total_count": int(total_records) if total_records is not None else len(ghl_records),
+            "has_more": has_more,
             "sources": {"roster": "ghl_pipeline", "program_sheet": sheet_status},
         }
 
