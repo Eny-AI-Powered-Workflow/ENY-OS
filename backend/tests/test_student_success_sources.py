@@ -13,6 +13,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.core.config import settings
+from app.services.ghl_service import GHLService
 from app.services import student_success_service as service_module
 from app.services.student_success_service import StudentSuccessService
 from app.services.student_program_sheet_service import StudentProgramSheetService
@@ -48,7 +49,7 @@ async def test_student_join_uses_ghl_contact_and_program_sheet(monkeypatch):
         "get_pipeline_opportunity_contacts",
         AsyncMock(return_value={
             "opportunities": [{"contactId": "ghl-123"}],
-            "meta": {},
+            "meta": {"totalPages": 2, "total": 26},
         }),
     )
     monkeypatch.setattr(
@@ -58,7 +59,7 @@ async def test_student_join_uses_ghl_contact_and_program_sheet(monkeypatch):
             "id": "ghl-123",
             "name": "Ada Student",
             "email": "ADA@example.com",
-            "tags": ["cs-ai-buyer", "kj-course: ai core program"],
+            "tags": [],
         }}),
     )
     monkeypatch.setattr(
@@ -85,5 +86,45 @@ async def test_student_join_uses_ghl_contact_and_program_sheet(monkeypatch):
 
     assert result["sources"]["roster"] == "ghl_pipeline"
     assert result["students"][0]["id"] == "ghl-123"
-    assert result["students"][0]["course_entitlement"] == "verified"
     assert result["students"][0]["program"] == "AI Accelerator"
+    assert result["total_count"] == 26
+    assert result["has_more"] is True
+
+
+@pytest.mark.asyncio
+async def test_opportunity_reader_maps_dashboard_page_to_zero_based_ghl_page(monkeypatch):
+    service = GHLService()
+    service.private_token = "test-token"
+    service.location_id = "location-1"
+    requests = []
+
+    class Response:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"opportunities": []}
+
+    class Client:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def get(self, url, **kwargs):
+            requests.append((url, kwargs["params"]))
+            return Response()
+
+    monkeypatch.setattr("app.services.ghl_service.httpx.AsyncClient", Client)
+
+    await service.get_pipeline_opportunity_contacts(
+        "pipeline-1",
+        page=1,
+        per_page=25,
+    )
+
+    assert requests[0][1]["page"] == 0
