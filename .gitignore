@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # /home/obed/Documents/Eny_consulting/.gitignore
 __pycache__/
 *.pyc
@@ -114,3 +115,124 @@ generate_fernet_key.py
 
 design/
 config.bat
+=======
+# /home/obed/Documents/Eny_consulting/.gitignore
+__pycache__/
+*.pyc
+.env
+.env.local
+node_modules/
+.next/
+.venv/
+backend/scripts/seed_dev_data.py
+backend/scripts/
+supabase/*
+!supabase/migrations/
+!supabase/migrations/*.sql
+CLAUDE.md
+ROADMAP.md
+Project_Written.md
+backend/venv/
+understand.md
+.Claude/
+.github/
+!.github/
+.github/*
+!.github/workflows/
+.github/workflows/*
+!.github/workflows/security.yml
+PHASE_1_FRONTEND_SUMMARY.md
+DATABASE_RESET_INSTRUCTIONS.md
+
+// LATEST AND WORKING 
+
+LOCAL_TESTING_GUIDE.md
+LOCAL_TESTING_SUMMARY.md
+cred.md
+GOOGLE_Calendar.md
+PROJECT.md
+supabase/
+!supabase/
+supabase/*
+!supabase/prepare_ceo_user_management.sql
+!supabase/restore_all_migrations.sql
+!supabase/migrations/
+supabase/migrations/*
+!supabase/migrations/0021_marketing_intelligence.sql
+!supabase/migrations/0022_marketing_video_analytics.sql
+!supabase/migrations/0023_marketing_governance_reporting.sql
+!supabase/migrations/0024_graphic_designer_foundation.sql
+!supabase/migrations/0025_design_requests_assets_templates.sql
+!supabase/migrations/0026_designer_ai_canva_funnels.sql
+!supabase/migrations/0029_videographer_integrations.sql
+!supabase/migrations/0030_videographer_team_access.sql
+!supabase/migrations/0031_customer_success_rbac.sql
+!supabase/migrations/0032_programs_manager_student_read.sql
+!supabase/migrations/0033_customer_success_least_privilege.sql
+!supabase/migrations/0034_business_support_phase_one_two_rbac.sql
+!supabase/migrations/0035_business_support_pilot_reviews.sql
+!supabase/migrations/0036_business_support_payment_verifications.sql
+!supabase/migrations/0037_business_support_contract_status_read.sql
+!supabase/migrations/0037_business_support_contract_status_read.sql
+!supabase/migrations/0037_business_support_contract_status_read.sql
+!supabase/migrations/0025_design_requests_assets_templates.sql
+!supabase/migrations/0008_enrollment_operations.sql
+!supabase/migrations/0009_sales_operations_fields.sql
+!supabase/migrations/0010_knowledge_vectors.sql
+!supabase/migrations/0011_knowledge_document_chunks.sql
+!supabase/migrations/0012_batch_operating_policy.sql
+!supabase/migrations/0013_enrollment_follow_up_lifecycle.sql
+!supabase/migrations/0014_operational_alerts.sql
+!supabase/migrations/0045_ai_platform_context.sql
+!supabase/migrations/0046_ai_message_context_scopes.sql
+!supabase/migrations/0047_ai_assistant_memory_actions.sql
+!supabase/migrations/0048_creative_ai_assessment_access.sql
+!supabase/migrations/0049_ai_action_approval_permissions.sql
+!supabase/migrations/0050_qualify_knowledge_vector_operator.sql
+!supabase/migrations/0051_security_rls.sql
+!supabase/migrations/0052_sales_enrollment_lead_assignment.sql
+!supabase/migrations/0053_ghl_lead_assignments.sql
+!supabase/migrations/0054_sales_alert_inbox.sql
+!supabase/migrations/0015_executive_assistant_permissions.sql
+!supabase/migrations/0016_ea_coordination_research.sql
+!supabase/migrations/0017_ea_action_reporting.sql
+!supabase/migrations/0018_marketing_rbac.sql
+!supabase/migrations/0019_marketing_content_workspace.sql
+!supabase/migrations/0020_marketing_deliveries.sql
+!supabase/migrations/0038_ai_chat_all_roles.sql
+!supabase/migrations/0039_design_system_document_provider.sql
+!supabase/migrations/0040_shared_canva_connection.sql
+!supabase/migrations/0041_canva_oauth_return_url.sql
+!supabase/migrations/0042_ceo_user_management.sql
+!supabase/migrations/0043_sales_lead_intake.sql
+!supabase/migrations/0044_social_platform_analytics.sql
+!supabase/migrations/0055_ghl_contact_sync_state.sql
+!supabase/migrations/0058_ghl_social_analytics.sql
+!supabase/migrations/0059_social_analytics_sync_state.sql
+!supabase/migrations/0059_kajabi_to_ghl.sql
+!supabase/migrations/0060_marketing_social_sync_permission.sql
+Continuation.md
+Production-Safe Dashboard UI/UX Redesign.md
+ONBOARDING_GUIDE.md
+do_now.md
+graphic.md
+Customer Success SOP.md
+Business Support SOP.md
+CUSTOMER_SUCCESS_INTEGRATION_PLAN.md
+BUSINESS_SUPPORT_INTEGRATION_PLAN.md
+BUSINESS_SUPPORT_INTEGRATION_PLAN.md
+## Software integration.
+
+GOOGLE_Calendar.md
+
+1,2,3,4
+
+# Social medial advancement
+# Zoom expansion (Meeting, etc)
+# Kajabi
+
+generate_fernet_key.py
+
+design/
+config.bat
+>>>>>>> 5d79bca (The whole damn SQL live on one code)

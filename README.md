@@ -21,8 +21,19 @@ AI coding tool instructions (also mirrored at `.github/copilot-instructions.md`)
        pip install -r requirements.txt
        uvicorn app.main:app --reload
 
-2. Apply the RBAC schema: run `supabase/migrations/0001_init_rbac.sql` in
-   the Supabase SQL editor (or `supabase db push` if you're using the CLI).
+2. To create the complete application schema in a **new, empty Supabase
+   project**, copy the contents of `supabase/restore_all_migrations.sql` into
+   the Supabase SQL Editor and run it once. It combines all SQL migrations in
+   order, including the reference roles, permissions, and migration-seeded
+   knowledge content. Do not run it against an existing database or rerun it:
+   it is a one-time bootstrap, not an incremental update. It does not restore
+   lost user accounts, passwords, or business records; recreate/invite Auth
+   users and assign their roles after the schema is in place. The bundle does
+   not include standalone test-user or reset scripts.
+
+   The feature-specific migration instructions below are for incrementally
+   upgrading an existing database. A project initialized with the full restore
+   script already has those migrations; do not apply them a second time.
 
    To enable the existing Student Success API for Customer Success and
    explicitly grant CEO access to all current Customer Success scopes, apply
