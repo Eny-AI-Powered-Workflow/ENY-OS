@@ -176,8 +176,7 @@ export default function StudentSuccessDashboard() {
 
       <StudentLifecycleQueue />
 
-      <section id="student-payments" className="space-y-3">
-        <SectionHeading eyebrow="Revenue operations" title="Provider payment records" />
+      <section id="student-payments" className="scroll-mt-6">
         <StudentPayments />
       </section>
     </main>
