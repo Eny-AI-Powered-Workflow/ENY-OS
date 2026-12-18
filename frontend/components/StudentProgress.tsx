@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
-import { GraduationCap } from 'lucide-react';
+import { AlertTriangle, BookOpenCheck } from 'lucide-react';
 import { API_TIMEOUTS, describeHttpError, fetchWithTimeout, getProviderErrorMessage } from '@/lib/api';
 import { supabase } from '@/lib/supabaseClient';
 
@@ -81,10 +81,10 @@ export default function StudentProgress({ offerId }: { offerId: string }) {
 
   if (loading) {
     return (
-      <Card className="w-full">
-        <CardHeader className="flex flex-col items-center py-6">
-          <GraduationCap className="h-5 w-5 text-muted-foreground mr-2" />
-          <div className="text-sm">Loading progress data...</div>
+      <Card className="w-full border-slate-200 bg-white text-slate-950 shadow-sm">
+        <CardHeader className="flex flex-row items-center gap-3 py-6">
+          <BookOpenCheck className="h-5 w-5 text-indigo-800" />
+          <div className="text-sm font-medium text-slate-800">Loading Program Sheet coverage...</div>
         </CardHeader>
       </Card>
     );
@@ -92,38 +92,69 @@ export default function StudentProgress({ offerId }: { offerId: string }) {
 
   if (error) {
     return (
-      <Card className="w-full">
-        <CardHeader className="flex flex-col items-center py-6">
-          <GraduationCap className="h-5 w-5 text-destructive mr-2" />
-          <div className="text-sm text-destructive">Student progress unavailable</div>
-          <p className="text-center text-sm text-muted-foreground">{error}</p>
+      <Card className="w-full border-slate-200 bg-white text-slate-950 shadow-sm">
+        <CardHeader className="flex flex-row items-start gap-3 py-6">
+          <AlertTriangle className="mt-0.5 h-5 w-5 text-rose-800" />
+          <div>
+            <div className="text-sm font-semibold text-rose-950">Student progress unavailable</div>
+            <p className="mt-1 text-sm text-slate-700">{error}</p>
+          </div>
         </CardHeader>
       </Card>
     );
   }
 
+  const sourceUnavailable = programSheetStatus !== 'connected';
+  const sourceLabel = programSheetStatus?.replaceAll('_', ' ') || 'unknown';
+  const sourceMessage = programSheetStatus === 'not_configured'
+    ? 'Program Sheet is not configured. Coverage values will appear after the approved source is connected.'
+    : 'Program Sheet is unavailable. Coverage values will appear when the source connection is restored.';
+  const coverageMetrics: [string, number | null][] = [
+    ['Active learners', progressData.activeStudents],
+    ['Matched Program Sheet rows', progressData.programSheetMatches],
+    ['Attendance values', progressData.attendanceReported],
+    ['Assignment values', progressData.assignmentsReported],
+    ['Capstone values', progressData.capstonesReported],
+  ];
+
   return (
-    <Card className="w-full">
-      <CardHeader className="pb-4">
-        <div className="flex items-center">
-          <GraduationCap className="h-4 w-4 mr-2" />
-          <h2 className="text-xl font-semibold">Program Sheet coverage</h2>
+    <Card className="w-full overflow-hidden rounded-2xl border-slate-200 bg-white text-slate-950 shadow-sm">
+      <CardHeader className="border-b border-slate-200 px-5 py-5 sm:px-6">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-900">
+            <BookOpenCheck aria-hidden="true" className="h-5 w-5" />
+          </span>
+          <div>
+            <h2 className="text-lg font-semibold tracking-tight text-slate-950">Program Sheet coverage</h2>
+            <p className="mt-0.5 text-xs text-slate-700">Operational field coverage</p>
+          </div>
         </div>
-        <p className="text-xs text-muted-foreground">Counts indicate populated source fields, not grades or risk decisions.</p>
+        <p className="mt-3 text-xs leading-5 text-slate-700">Counts show populated source fields, not grades or risk decisions.</p>
       </CardHeader>
-      <CardContent className="space-y-6">
-        <p className="text-xs text-muted-foreground">Program Sheet source: {programSheetStatus?.replaceAll('_', ' ') || 'Unknown'}</p>
-        <dl className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          {[
-            ['Active learners', progressData.activeStudents],
-            ['Matched Program Sheet rows', progressData.programSheetMatches],
-            ['Attendance values', progressData.attendanceReported],
-            ['Assignment values', progressData.assignmentsReported],
-            ['Capstone values', progressData.capstonesReported],
-          ].map(([label, value]) => (
-            <div key={String(label)} className="border border-slate-200 p-4">
-              <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="mt-2 text-xl font-semibold text-foreground">{typeof value === 'number' ? value.toLocaleString() : 'Unavailable'}</dd>
+      <CardContent className="space-y-4 p-4 sm:p-5">
+        {sourceUnavailable ? (
+          <div role="status" className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
+            <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-amber-900" />
+            <div>
+              <p className="text-sm font-semibold text-amber-950">Program Sheet unavailable</p>
+              <p className="mt-1 text-xs leading-5 text-amber-950">{sourceMessage}</p>
+            </div>
+          </div>
+        ) : (
+          <p className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold capitalize text-emerald-950">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-800" />
+            Program Sheet {sourceLabel}
+          </p>
+        )}
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          {coverageMetrics.map(([label, value]) => (
+            <div key={label} className="flex min-h-[108px] flex-col rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <dt className="text-xs font-medium leading-5 text-slate-700">{label}</dt>
+              {typeof value === 'number' ? (
+                <dd className="mt-auto pt-3 text-2xl font-semibold tabular-nums text-slate-950">{value.toLocaleString()}</dd>
+              ) : (
+                <dd className="mt-auto pt-3 text-sm font-medium text-slate-600">Unavailable</dd>
+              )}
             </div>
           ))}
         </dl>

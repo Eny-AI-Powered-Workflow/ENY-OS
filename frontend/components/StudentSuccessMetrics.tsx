@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { BookOpenCheck, ClipboardList, GraduationCap } from 'lucide-react';
 import { MetricCard } from '@/components/MetricCard';
 import { API_TIMEOUTS, describeHttpError, fetchWithTimeout, getProviderErrorMessage } from '@/lib/api';
 import { supabase } from '@/lib/supabaseClient';
@@ -11,7 +12,17 @@ const formatLiveTimestamp = (date = new Date()) =>
     timeStyle: 'short',
   }).format(date);
 
-export default function StudentSuccessMetrics({ offerId }: { offerId: string }) {
+type StudentSuccessMetricsProps = {
+  offerId: string
+  onProgramSheetStatus?: (status: string | null) => void
+}
+
+function formatProgramSheetStatus(status: string | null) {
+  if (!status || status === 'not_configured' || status === 'unavailable') return 'Unavailable'
+  return status.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
+}
+
+export default function StudentSuccessMetrics({ offerId, onProgramSheetStatus }: StudentSuccessMetricsProps) {
   const [metrics, setMetrics] = useState({
     totalStudents: null as number | null,
     activeOffer: null as string | null,
@@ -64,10 +75,14 @@ export default function StudentSuccessMetrics({ offerId }: { offerId: string }) 
     void fetchMetrics();
   }, [offerId]);
 
+  useEffect(() => {
+    onProgramSheetStatus?.(programSheetStatus)
+  }, [onProgramSheetStatus, programSheetStatus])
+
   const statCards = [
-    { label: 'Active GHL learners', value: metrics.totalStudents?.toLocaleString() ?? null, icon: '🎓', accent: 'violet' as const },
-    { label: 'Selected offer', value: metrics.activeOffer, icon: '▤', accent: 'sky' as const },
-    { label: 'Program Sheet', value: programSheetStatus?.replaceAll('_', ' ') ?? null, icon: '▦', accent: 'emerald' as const },
+    { label: 'Active GHL learners', value: metrics.totalStudents?.toLocaleString() ?? null, icon: <GraduationCap className="h-5 w-5" />, accent: 'violet' as const },
+    { label: 'Selected offer', value: metrics.activeOffer, icon: <BookOpenCheck className="h-5 w-5" />, accent: 'sky' as const },
+    { label: 'Program Sheet', value: formatProgramSheetStatus(programSheetStatus), icon: <ClipboardList className="h-5 w-5" />, accent: 'emerald' as const },
   ];
 
   const renderCards = (cardValue: (card: (typeof statCards)[number]) => string | null, helper: string) => (
@@ -80,6 +95,18 @@ export default function StudentSuccessMetrics({ offerId }: { offerId: string }) 
           helper={helper}
           icon={card.icon}
           accent={card.accent}
+          appearance="light"
+          status={
+            loading
+              ? 'loading'
+              : error
+                ? 'unavailable'
+                : card.label === 'Program Sheet'
+                  ? programSheetStatus === 'connected' ? 'live' : 'unavailable'
+                  : cardValue(card) === null
+                    ? 'unavailable'
+                    : 'live'
+          }
         />
       ))}
     </div>
